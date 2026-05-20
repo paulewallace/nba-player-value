@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_player_season
+    description: Normalized per-player season stats from nba_api LeagueDashPlayerStats.
+    columns:
+      - name: player_id
+        tests: [not_null]
+      - name: season
+        tests: [not_null]
+
+  - name: stg_draft
+    description: Draft history from nba_api DraftHistory.
+    columns:
+      - name: player_id
+        tests: [not_null]
+
+  - name: stg_player_bio
+    description: Player bio / position for a reference season.

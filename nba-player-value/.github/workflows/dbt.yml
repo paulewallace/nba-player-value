@@ -1,0 +1,36 @@
+name: dbt
+
+on:
+  push:
+    paths:
+      - "nba-player-value/**"
+  pull_request:
+    paths:
+      - "nba-player-value/**"
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: nba-player-value
+
+jobs:
+  transform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # CI uses cached parquet committed to release or sample data.
+      # For now: skip ingest; job runs only when data/raw exists in repo.
+      - name: dbt run and test
+        if: hashFiles('data/raw/player_season_stats.parquet') != ''
+        working-directory: nba-player-value/dbt_nba
+        run: |
+          dbt run --profiles-dir .
+          dbt test --profiles-dir .

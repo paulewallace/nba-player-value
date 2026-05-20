@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: mart_player_value
+    description: Core portfolio table — production vs replacement and draft/cost tiers.
+    columns:
+      - name: player_id
+        tests: [not_null]
+      - name: season
+        tests: [not_null]
+      - name: contract_tier
+        tests:
+          - accepted_values:
+              values: ['steal', 'anchor', 'overpay', 'fair']
+
+  - name: mart_draft_surplus
+    description: Draft-focused view of player surplus vs historical pick expectations.

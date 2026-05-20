@@ -1,0 +1,7 @@
+nba_api>=1.4.1
+pandas>=2.0.0
+pyarrow>=14.0.0
+duckdb>=0.10.0
+dbt-core>=1.8.0
+dbt-duckdb>=1.8.0
+streamlit>=1.32.0

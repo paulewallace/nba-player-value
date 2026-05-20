@@ -1,0 +1,27 @@
+name: nba_player_value
+version: 1.0.0
+config-version: 2
+
+profile: nba_player_value
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets:
+  - target
+  - dbt_packages
+  - logs
+
+vars:
+  min_mpg_replacement_pool: 8
+  max_mpg_replacement_pool: 20
+  min_minutes_leaderboard: 500
+  draft_expectation_years: ["2000", "2020"]
+
+models:
+  nba_player_value:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
