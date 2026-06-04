@@ -3,11 +3,11 @@
 from pathlib import Path
 
 import altair as alt
-import duckdb
 import pandas as pd
 import streamlit as st
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+MART_PARQUET = PROJECT_ROOT / "data" / "mart_player_value.parquet"
 DB_PATH = PROJECT_ROOT / "data" / "nba.duckdb"
 
 st.set_page_config(
@@ -18,13 +18,24 @@ st.set_page_config(
 
 @st.cache_data
 def load_mart() -> pd.DataFrame:
-    if not DB_PATH.exists():
-        st.error(f"Database not found at `{DB_PATH}`. Run `make ingest-quick && make transform`.")
-        st.stop()
-    con = duckdb.connect(str(DB_PATH), read_only=True)
-    df = con.sql("select * from mart_player_value order by season, player_name").df()
-    con.close()
-    return df
+    if MART_PARQUET.exists():
+        return (
+            pd.read_parquet(MART_PARQUET)
+            .sort_values(["season", "player_name"])
+            .reset_index(drop=True)
+        )
+    if DB_PATH.exists():
+        import duckdb
+
+        con = duckdb.connect(str(DB_PATH), read_only=True)
+        df = con.sql("select * from mart_player_value order by season, player_name").df()
+        con.close()
+        return df
+    st.error(
+        "Data not found. Run `make ingest-quick && make transform && make export-mart`, "
+        "or commit `data/mart_player_value.parquet` for deployment."
+    )
+    st.stop()
 
 
 def filter_df(df: pd.DataFrame) -> pd.DataFrame:

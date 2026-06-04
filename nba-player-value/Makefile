@@ -1,4 +1,4 @@
-.PHONY: setup ingest ingest-quick transform test dashboard clean
+.PHONY: setup ingest ingest-quick transform export-mart test dashboard clean
 
 PYTHON := PYTHONPATH=python python3
 DBT_DIR := dbt_nba
@@ -20,6 +20,9 @@ ingest-quick:
 
 transform:
 	cd $(DBT_DIR) && dbt run && dbt test
+
+export-mart:
+	$(PYTHON) -c "import duckdb; con = duckdb.connect('data/nba.duckdb', read_only=True); con.sql(\"copy (select * from mart_player_value) to 'data/mart_player_value.parquet' (format parquet)\")"
 
 test: transform
 

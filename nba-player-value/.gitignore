@@ -9,6 +9,7 @@ venv/
 data/raw/*.parquet
 data/nba.duckdb
 data/nba.duckdb.wal
+!data/mart_player_value.parquet
 
 # dbt
 dbt_nba/target/
